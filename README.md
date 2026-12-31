@@ -1,14 +1,34 @@
-# PDF A4 Merger & Compressor
+# PDF A4 Merger & Compressor / PDF A4 合并压缩工具
 
-> A fast, lightweight, **100% offline** desktop & CLI tool to merge PDFs in custom order, unify all pages to A4, rotate pages with live preview, and compress file size — with multi-language UI support.
->
-> 一款轻量、快速、**纯本地离线运行**的 PDF 处理工具：支持拖拽排序合并、实时 A4 预览、整份/单页方向旋转、统一 A4 尺寸、智能压缩并自动打开，内置 5 国语言实时切换。
+**English** | **简体中文**
+
+---
+
+## 📖 Project Introduction / 项目简介
+
+### English
+**PDF A4 Merger & Compressor** is a fast, lightweight, **100% offline** desktop and CLI tool built with Python and PyMuPDF. It lets you drag and drop multiple PDFs (or entire folders), arrange them in your preferred order, preview every page live on an A4 canvas, rotate entire documents or individual pages, unify all pages to standard A4 without distortion, and compress file sizes (default 110 DPI) while keeping vector text sharp and searchable — all locally with zero cloud uploads. It includes a **15-language UI** with automatic OS language detection and instant live switching, and can be packaged into a single portable Windows `.exe` requiring no Python installation.
+
+### 简体中文
+**PDF A4 合并压缩工具**是一款轻量、快速、**100% 纯本地离线运行**的桌面与命令行工具，基于 Python + PyMuPDF 开发。支持直接拖入多个 PDF 文件或整个文件夹、自由调整合并顺序、所见即所得实时预览 A4 排版效果、对整份 PDF 或单页进行 90°/180° 方向旋转、无拉伸统一缩放至标准 A4 尺寸，并进行多档智能压缩（默认 110 DPI 强力压缩，大幅瘦身同时保持矢量文字高清可选中），导出后自动打开。内置 **15 国语言界面**，自动识别系统语言并支持实时切换，也可打包为单文件绿色 `.exe` 拷到任意 Windows 电脑直接使用，无需安装 Python，全程不上传任何隐私文件。
+
+---
+
+## 🌍 Supported Languages / 支持的 15 种语言
+
+| Code | Language | Code | Language | Code | Language |
+| --- | --- | --- | --- | --- | --- |
+| `zh_CN` | 简体中文 | `zh_TW` | 繁體中文 | `en` | English |
+| `ar` | العربية (Arabic) | `fr` | Français (French) | `es` | Español (Spanish) |
+| `pt` | Português (Portuguese) | `de` | Deutsch (German) | `ru` | Русский (Russian) |
+| `ja` | 日本語 (Japanese) | `ko` | 한국어 (Korean) | `hi` | हिन्दी (Hindi) |
+| `bn` | বাংলা (Bengali) | `ur` | اردو (Urdu) | `id` | Bahasa Indonesia |
 
 ---
 
 ## ✨ Features / 核心功能
 
-- **Drag & Drop Import / 拖放导入**：Drag single/multiple PDF files or entire folders directly into the window (native Win32 `WM_DROPFILES`, no extra Tcl extensions required).
+- **Drag & Drop Import / 拖放导入**：Drag single/multiple PDF files or entire folders directly into the window (native Win32 `WM_DROPFILES`, zero extra Tcl extensions).
 - **Custom Ordering / 自由排序**：Move files up, down, or to the top before merging.
 - **Live WYSIWYG A4 Preview / 实时 A4 预览**：Preview the exact A4 output page by page before exporting.
 - **Flexible Rotation / 灵活调整方向**：Rotate the **whole PDF** or **individual pages** (90° L / 90° R / 180° / Reset).
@@ -19,12 +39,10 @@
 - **Smart Compression / 多档智能压缩**：
   - **Lossless**: Clean redundant objects & compress streams only.
   - **Balanced (150 DPI)**: Sharper images with solid size reduction.
-  - **Strong (110 DPI, Default)**: Great balance of clarity and small size for scans, email, and chat apps.
+  - **Strong (110 DPI, Default)**: Best balance of clarity and small size for scans, email, and chat apps.
   - **Extreme (100 DPI Grayscale)**: Smallest possible file size.
-  - Vector text remains crisp and searchable!
-- **Auto-Open Exported PDF / 导出后自动打开**：Opens the merged PDF automatically upon completion (toggleable).
-- **Multi-Language UI / 多国语言实时切换**：Auto-detects OS language and supports live switching between **简体中文 / 繁體中文 / English / 日本語 / 한국어**.
-- **GUI & CLI Modes / 图形界面 + 命令行双模式**：Double-click for GUI or pass arguments for batch scripting.
+- **Auto-Open Exported PDF / 导出后自动打开**：Automatically opens the output PDF upon completion (toggleable).
+- **GUI & CLI Modes / 图形界面 + 命令行双模式**：Double-click for GUI or pass arguments for batch automation.
 
 ---
 
@@ -60,7 +78,7 @@ python merge_pdf_a4.py -o merged.pdf -q strong --orientation portrait --lang en 
 | `-o`, `--output` | file path | `merged_a4.pdf` | Output PDF file path |
 | `-q`, `--quality` | `lossless`, `medium`, `strong`, `extreme` | `strong` (110 DPI) | Compression preset |
 | `--orientation` | `portrait`, `auto`, `landscape` | `portrait` | Target A4 page orientation |
-| `--lang` | `zh_CN`, `zh_TW`, `en`, `ja`, `ko` | auto-detect | UI / CLI language |
+| `--lang` | `zh_CN`, `zh_TW`, `en`, `ar`, `fr`, `es`, `pt`, `de`, `ru`, `ja`, `ko`, `hi`, `bn`, `ur`, `id` | auto-detect | UI / CLI language |
 
 ---
 
@@ -76,15 +94,6 @@ pyinstaller --noconfirm --clean --onefile --windowed ^
 ```
 
 The standalone executable will be created at `dist/PDF合并A4压缩工具.exe`.
-
----
-
-## 🌍 Adding a New Language / 新增语言
-
-All translations live in [i18n.py](i18n.py). To add a new language:
-1. Add your language code & display name to `LANGUAGES`.
-2. Add the corresponding dictionary entry in `TRANSLATIONS`.
-3. Optionally map its OS locale/LCID in `detect_system_lang()`.
 
 ---
 

@@ -8,7 +8,7 @@ Features:
 - Unified A4 sizing (Portrait / Auto / Landscape, proportional fit)
 - Multi-level compression (default: 110 DPI strong compression)
 - Auto-open exported PDF
-- Multi-language UI (简体中文 / 繁體中文 / English / 日本語 / 한국어)
+- Multi-language UI (15 languages: zh_CN, zh_TW, en, ar, fr, es, pt, de, ru, ja, ko, hi, bn, ur, id)
 
 Usage:
 1. GUI mode (default):
@@ -424,7 +424,7 @@ def launch_gui(initial_lang: str | None = None) -> None:
         textvariable=lang_var,
         values=lang_names,
         state="readonly",
-        width=14,
+        width=18,
     )
     lang_cb.pack(side=tk.RIGHT)
     lang_lbl = ttk.Label(top_bar, text=t("language_label"))
@@ -1080,7 +1080,7 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
         "--lang",
         choices=list(LANGUAGES.keys()),
         default=None,
-        help="UI/CLI language: zh_CN / zh_TW / en / ja / ko (default: auto-detect)",
+        help="UI/CLI language (15 supported: zh_CN, zh_TW, en, ar, fr, es, pt, de, ru, ja, ko, hi, bn, ur, id; default: auto-detect)",
     )
     return parser.parse_args(argv)
 

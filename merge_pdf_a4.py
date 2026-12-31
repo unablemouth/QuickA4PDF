@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-PDF A4 Merger & Compressor (Offline Desktop & CLI Tool)
+QuickA4PDF — Offline Desktop & CLI PDF A4 Merger & Compressor
 
 Features:
 - Merge PDFs in custom order with drag & drop (files or folders)
@@ -366,10 +366,22 @@ def launch_gui(initial_lang: str | None = None) -> None:
     def t(key: str, **kwargs) -> str:
         return tr(lang_state["code"], key, **kwargs)
 
+    def get_ui_font(size: int = 9, bold: bool = False) -> tuple:
+        code = lang_state["code"]
+        if code in ("zh_CN", "zh_TW"):
+            family = "Microsoft YaHei UI"
+        elif code == "ja":
+            family = "Yu Gothic UI"
+        elif code == "ko":
+            family = "Malgun Gothic"
+        else:
+            family = "Segoe UI"
+        return (family, size, "bold") if bold else (family, size)
+
     root = tk.Tk()
-    root.title(t("app_title"))
-    root.geometry("1100x700")
-    root.minsize(900, 580)
+    root.title(f"QuickA4PDF — {t('app_title')}")
+    root.geometry("1120x720")
+    root.minsize(940, 620)
 
     items: list[PdfItem] = []
     preview_state = {
@@ -441,7 +453,7 @@ def launch_gui(initial_lang: str | None = None) -> None:
     step1_lbl = ttk.Label(
         left_frame,
         text=t("step1_title"),
-        font=("Microsoft YaHei UI", 9, "bold"),
+        font=get_ui_font(9, bold=True),
     )
     step1_lbl.pack(anchor=tk.W, pady=(0, 6))
 
@@ -456,7 +468,7 @@ def launch_gui(initial_lang: str | None = None) -> None:
         list_box_wrap,
         selectmode=tk.EXTENDED,
         yscrollcommand=scrollbar_y.set,
-        font=("Microsoft YaHei UI", 9),
+        font=get_ui_font(9),
         activestyle="dotbox",
         exportselection=False,
     )
@@ -492,7 +504,7 @@ def launch_gui(initial_lang: str | None = None) -> None:
     nav_frame = ttk.Frame(right_frame)
     nav_frame.pack(fill=tk.X, pady=(8, 4))
 
-    prev_page_btn = ttk.Button(nav_frame, text=t("prev_page"), width=10)
+    prev_page_btn = ttk.Button(nav_frame, text=t("prev_page"), padding=(10, 3))
     prev_page_btn.pack(side=tk.LEFT)
 
     page_label_var = tk.StringVar(value=t("page_counter", current=0, total=0))
@@ -500,28 +512,32 @@ def launch_gui(initial_lang: str | None = None) -> None:
         side=tk.LEFT, fill=tk.X, expand=True
     )
 
-    next_page_btn = ttk.Button(nav_frame, text=t("next_page"), width=10)
+    next_page_btn = ttk.Button(nav_frame, text=t("next_page"), padding=(10, 3))
     next_page_btn.pack(side=tk.RIGHT)
 
+    # Row 1: rotation scope (Whole PDF vs This Page)
+    scope_frame = ttk.Frame(right_frame)
+    scope_frame.pack(fill=tk.X, pady=(4, 2))
+
+    rot_scope_var = tk.StringVar(value="doc")
+    rb_doc = ttk.Radiobutton(scope_frame, text=t("scope_doc"), variable=rot_scope_var, value="doc")
+    rb_doc.pack(side=tk.LEFT, padx=(0, 12))
+    rb_page = ttk.Radiobutton(scope_frame, text=t("scope_page"), variable=rot_scope_var, value="page")
+    rb_page.pack(side=tk.LEFT)
+
+    # Row 2: 4 auto-sized rotation buttons (no fixed width clipping in any language)
     rot_frame = ttk.Frame(right_frame)
     rot_frame.pack(fill=tk.X, pady=(2, 0))
 
-    rot_scope_var = tk.StringVar(value="doc")
-    rb_doc = ttk.Radiobutton(rot_frame, text=t("scope_doc"), variable=rot_scope_var, value="doc")
-    rb_doc.pack(side=tk.LEFT, padx=(0, 4))
-    rb_page = ttk.Radiobutton(rot_frame, text=t("scope_page"), variable=rot_scope_var, value="page")
-    rb_page.pack(side=tk.LEFT, padx=(0, 8))
+    rot_left_btn = ttk.Button(rot_frame, text=t("rot_left_short"), padding=(6, 3))
+    rot_right_btn = ttk.Button(rot_frame, text=t("rot_right_short"), padding=(6, 3))
+    rot_180_btn = ttk.Button(rot_frame, text=t("rot_180_short"), padding=(6, 3))
+    rot_reset_btn = ttk.Button(rot_frame, text=t("rot_reset_short"), padding=(6, 3))
+    for col_idx, b in enumerate((rot_left_btn, rot_right_btn, rot_180_btn, rot_reset_btn)):
+        b.grid(row=0, column=col_idx, sticky=tk.EW, padx=2)
+        rot_frame.columnconfigure(col_idx, weight=1)
 
-    rot_left_btn = ttk.Button(rot_frame, text=t("rot_left_short"), width=9)
-    rot_left_btn.pack(side=tk.LEFT, padx=2)
-    rot_right_btn = ttk.Button(rot_frame, text=t("rot_right_short"), width=9)
-    rot_right_btn.pack(side=tk.LEFT, padx=2)
-    rot_180_btn = ttk.Button(rot_frame, text=t("rot_180_short"), width=7)
-    rot_180_btn.pack(side=tk.LEFT, padx=2)
-    rot_reset_btn = ttk.Button(rot_frame, text=t("rot_reset_short"), width=6)
-    rot_reset_btn.pack(side=tk.LEFT, padx=2)
-
-    # ===== Lower section: Global A4 & compression settings =====
+    # ===== Lower section: Global A4 & compression settings (2 full-width rows) =====
     opt_frame = ttk.LabelFrame(main_frame, text=t("step2_title"), padding=10)
     opt_frame.pack(fill=tk.X, pady=(10, 10))
 
@@ -536,25 +552,22 @@ def launch_gui(initial_lang: str | None = None) -> None:
         textvariable=orientation_var,
         values=[t(ORIENTATION_PRESETS[k]) for k in orientation_keys],
         state="readonly",
-        width=48,
     )
     orientation_cb.current(0)
-    orientation_cb.grid(row=0, column=1, sticky=tk.EW, padx=(6, 18), pady=3)
+    orientation_cb.grid(row=0, column=1, sticky=tk.EW, padx=(8, 0), pady=3)
 
     qual_lbl = ttk.Label(opt_frame, text=t("label_quality"))
-    qual_lbl.grid(row=0, column=2, sticky=tk.W, pady=3)
+    qual_lbl.grid(row=1, column=0, sticky=tk.W, pady=3)
     quality_var = tk.StringVar()
     quality_cb = ttk.Combobox(
         opt_frame,
         textvariable=quality_var,
         values=[t(COMPRESSION_PRESETS[k]["label_key"]) for k in quality_keys],
         state="readonly",
-        width=42,
     )
     quality_cb.current(quality_keys.index("strong"))
-    quality_cb.grid(row=0, column=3, sticky=tk.EW, padx=(6, 0), pady=3)
+    quality_cb.grid(row=1, column=1, sticky=tk.EW, padx=(8, 0), pady=3)
     opt_frame.columnconfigure(1, weight=1)
-    opt_frame.columnconfigure(3, weight=1)
 
     # ===== Bottom bar: Status, auto-open checkbox & export button =====
     bottom_frame = ttk.Frame(main_frame)
@@ -563,7 +576,7 @@ def launch_gui(initial_lang: str | None = None) -> None:
     status_var = tk.StringVar(value=t("status_ready_dnd"))
     ttk.Label(bottom_frame, textvariable=status_var).pack(side=tk.LEFT, fill=tk.X, expand=True)
 
-    run_btn = ttk.Button(bottom_frame, text=t("btn_export"), width=24)
+    run_btn = ttk.Button(bottom_frame, text=t("btn_export"), padding=(14, 5))
     run_btn.pack(side=tk.RIGHT)
 
     auto_open_var = tk.BooleanVar(value=True)
@@ -637,7 +650,7 @@ def launch_gui(initial_lang: str | None = None) -> None:
                 max(preview_canvas.winfo_height() // 2, 160),
                 text=t("preview_placeholder_canvas"),
                 fill="#777777",
-                font=("Microsoft YaHei UI", 11),
+                font=get_ui_font(11),
                 justify=tk.CENTER,
             )
             return
@@ -875,7 +888,7 @@ def launch_gui(initial_lang: str | None = None) -> None:
         ("btn_remove", remove_selected),
         ("btn_clear", clear_all),
     ]:
-        btn = ttk.Button(btn_frame, text=t(key), command=cmd, width=14)
+        btn = ttk.Button(btn_frame, text=t(key), command=cmd, padding=(10, 4))
         btn.pack(fill=tk.X, pady=3)
         left_buttons.append((key, btn))
 
@@ -890,9 +903,10 @@ def launch_gui(initial_lang: str | None = None) -> None:
         if new_code not in LANGUAGES:
             return
         lang_state["code"] = new_code
-        root.title(t("app_title"))
+        root.title(f"QuickA4PDF — {t('app_title')}")
+        step1_lbl.config(text=t("step1_title"), font=get_ui_font(9, bold=True))
+        listbox.config(font=get_ui_font(9))
         lang_lbl.config(text=t("language_label"))
-        step1_lbl.config(text=t("step1_title"))
         right_frame.config(text=t("preview_title"))
         prev_page_btn.config(text=t("prev_page"))
         next_page_btn.config(text=t("next_page"))
